@@ -13,7 +13,10 @@ const { variant = 'full', tone = 'light', class: cls, label = 'Fibra Fisio' } = 
 const inner = raw
   .replace(/^[\s\S]*?<svg[^>]*>/, '')
   .replace(/<\/svg>\s*$/, '')
-  .replace(/<defs>[\s\S]*?<\/defs>/, '');
+  .replace(/<defs>[\s\S]*?<\/defs>/, '')
+  // o logo aparece várias vezes na página: ids do arquivo original (Layer_2…) se repetiriam
+  .replace(/\s+id="[^"]*"/g, '')
+  .replace(/\s+data-name="[^"]*"/g, '');
 const viewBox = variant === 'icon' ? '0 0 442 600' : '0 0 1402.62 599.93';
 ---
 

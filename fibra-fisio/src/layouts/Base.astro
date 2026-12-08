@@ -26,7 +26,7 @@ const {
 const fullTitle = title ? `${title} | Fibra Fisio` : 'Fibra Fisio | Mova-se sem dor';
 const canonical = new URL(Astro.url.pathname, Astro.site);
 /* imagem de prévia (WhatsApp, redes): uma por página, em public/og/<página>.jpg */
-const OG = ['inicio', 'sobre', 'servicos', 'especialidades', 'equipe', 'esporte', 'blog', 'contato'];
+const OG = ['inicio', 'sobre', 'servicos', 'especialidades', 'equipe', 'esporte', 'blog', 'contato', 'tour'];
 const rel = Astro.url.pathname.slice(import.meta.env.BASE_URL.replace(/\/$/, '').length).replace(/^\/+|\/+$/g, '');
 const ogKey = OG.includes(rel) ? rel : 'inicio';
 const ogUrl = new URL(url(`/og/${ogKey}.jpg`), Astro.site);
@@ -70,7 +70,7 @@ const ogUrl = new URL(url(`/og/${ogKey}.jpg`), Astro.site);
     </main>
     <Footer />
     <a class="btn wa-float" href={wa(WA_MSG.flutuante)} target="_blank" rel="noopener">
-      <WaIcon /><span class="wa-float__txt">WhatsApp</span><span class="sr-only"> (abre o WhatsApp)</span>
+      <WaIcon /><span class="wa-float__txt">Agendar</span><span class="sr-only"> avaliação (abre o WhatsApp)</span>
     </a>
     <script>
       import '../scripts/main';

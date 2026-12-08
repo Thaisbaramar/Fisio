@@ -43,7 +43,15 @@ const cenas = await Promise.all(
     <div class="wrap">
       <h2 class="sr-only" id="h-tour">Espaços da clínica</h2>
       <div class="tour__stage">
-        <div class="tour__viewer" id="tour-viewer" data-tour={JSON.stringify(cenas)} role="img" aria-label="Foto 360° do espaço escolhido"></div>
+        <div
+          class="tour__viewer"
+          id="tour-viewer"
+          data-tour={JSON.stringify(cenas)}
+          tabindex="0"
+          role="application"
+          aria-roledescription="foto 360°"
+          aria-label="Foto 360° do espaço escolhido. Use as setas do teclado para olhar em volta e + ou − para aproximar."
+        ></div>
         <p class="tour__name glass" aria-live="polite" data-tour-name>{cenas[0].nome}</p>
         <p class="tour__coords glass" hidden data-tour-coords></p>
       </div>

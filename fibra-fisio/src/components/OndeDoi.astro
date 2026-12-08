@@ -160,7 +160,7 @@ const toque: { r: Id; el: string }[] = [
     </div>
 
     <div class="doi__body">
-      <ul class="doi__chips" role="list">
+      <ul class="doi__chips" role="list" aria-label="Regiões do corpo">
         {REGIOES.map((r) => (
           <li><button class="doi__chip" type="button" data-doi={r.id} aria-pressed="false" aria-controls={`doi-${r.id}`}>{r.nome}</button></li>
         ))}

@@ -6,7 +6,6 @@
  * Cada fibra "respira" devagar e reage ao cursor.
  */
 import { gsap } from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { runPoses, type Pose } from '../lib/poses';
 
 type P = { x: number; y: number };
@@ -314,12 +313,26 @@ export function createFibers(svg: SVGSVGElement, opts: { quiet?: boolean; reduce
     }
   }
 
-  const tick = (time: number) => render(time);
+  // Movimento automático só enquanto alguém interage: depois de 6 s parado, as fibras ficam quietas
+  // (acessibilidade: nada se mexe sozinho por muito tempo) e o celular economiza bateria.
+  // Rolar a página ou mexer o mouse acorda de novo.
+  const IDLE = 6000;
+  let lastActive = performance.now();
+  let visible = false;
+  const tick = (time: number) => {
+    render(time);
+    if (introDone && performance.now() - lastActive > IDLE) stop();
+  };
   const start = () => {
     if (running || reduce) return;
     running = true;
     gsap.ticker.add(tick);
   };
+  const wake = () => {
+    lastActive = performance.now();
+    if (visible) start();
+  };
+  window.addEventListener('scroll', wake, { passive: true });
   const stop = () => {
     running = false;
     gsap.ticker.remove(tick);
@@ -328,6 +341,7 @@ export function createFibers(svg: SVGSVGElement, opts: { quiet?: boolean; reduce
   // cursor (só em telas com mouse)
   const fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
   const onMove = (ev: PointerEvent) => {
+    wake();
     const r = svg.getBoundingClientRect();
     pointer.tx = ev.clientX - r.left;
     pointer.ty = ev.clientY - r.top;
@@ -360,7 +374,14 @@ export function createFibers(svg: SVGSVGElement, opts: { quiet?: boolean; reduce
 
   // só anima enquanto aparece na tela. IntersectionObserver olha a posição real:
   // um ScrollTrigger aqui seria medido antes do pin do hero e pararia no meio dele.
-  const io = new IntersectionObserver((entries) => (entries[0].isIntersecting ? start() : stop()), { rootMargin: '80px' });
+  const io = new IntersectionObserver(
+    (entries) => {
+      visible = entries[0].isIntersecting;
+      if (visible) wake();
+      else stop();
+    },
+    { rootMargin: '80px' },
+  );
   io.observe(host);
 
   return {
@@ -370,6 +391,7 @@ export function createFibers(svg: SVGSVGElement, opts: { quiet?: boolean; reduce
     stop,
     destroy() {
       stop();
+      window.removeEventListener('scroll', wake);
       io.disconnect();
       ro.disconnect();
       host.removeEventListener('pointermove', onMove);

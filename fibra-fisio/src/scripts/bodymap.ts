@@ -32,7 +32,16 @@ export function initOndeDoi(reduce: boolean) {
     }
   };
 
-  for (const c of chips) c.addEventListener('click', () => escolher(c.dataset.doi!));
+  for (const c of chips) {
+    c.addEventListener('click', () => escolher(c.dataset.doi!));
+    // teclado: ao focar um botão, a região dele acende no desenho (sem abrir o cartão)
+    c.addEventListener('focus', () => {
+      mexeu = true;
+      clearInterval(timer);
+      svg.dataset.hover = c.dataset.doi!;
+    });
+    c.addEventListener('blur', () => svg.removeAttribute('data-hover'));
+  }
   for (const h of sec.querySelectorAll<SVGGElement>('[data-hit]')) {
     h.addEventListener('click', () => escolher(h.dataset.hit!, true));
     h.addEventListener('pointerenter', (e) => {
@@ -52,10 +61,16 @@ export function initOndeDoi(reduce: boolean) {
           // espera o desenho terminar e então passeia pelas regiões
           window.setTimeout(() => {
             if (mexeu) return;
+            // só três regiões e para (nada pisca sozinho por mais de 5 s)
+            const mostra = ['cabeca', 'coluna', 'joelho'].filter((id) => ids.includes(id));
             timer = window.setInterval(() => {
-              if (mexeu) return clearInterval(timer);
-              svg.dataset.hover = ids[ciclo++ % ids.length];
-            }, 1400);
+              if (mexeu || ciclo >= mostra.length) {
+                clearInterval(timer);
+                if (!mexeu) svg.removeAttribute('data-hover');
+                return;
+              }
+              svg.dataset.hover = mostra[ciclo++];
+            }, 1300);
           }, 1800);
         }
       } else if (timer) {

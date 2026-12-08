@@ -12,6 +12,7 @@ PAGES = {
   'esporte': 'Onde o esporte<br>se recupera.',
   'blog': 'Fique por<br>dentro.',
   'contato': 'Bora cuidar<br>de você?',
+  'tour': 'Os 2.500 m²<br>em 360°.',
 }
 HERE = pathlib.Path(__file__).resolve().parent
 OUT = HERE.parent.parent / 'public' / 'og'

@@ -8,12 +8,12 @@ import { CLINICA, wa } from '../config';
   <div class="wrap cta__grid">
     <div>
       <h2 class="display cta__title" style="--w:72">Bora cuidar<br />de você?</h2>
-      <p class="lead cta__lead">Chame no WhatsApp e agende uma avaliação.</p>
+      <p class="lead cta__lead">Agende uma avaliação pelo WhatsApp ou por telefone.</p>
       <div class="btn-row">
         <a class="btn" href={wa()} target="_blank" rel="noopener" id="cta-wa">
-          <WaIcon />Chamar no WhatsApp<span class="sr-only"> (abre o WhatsApp)</span>
+          <WaIcon />Agendar avaliação pelo WhatsApp<span class="sr-only"> (abre o WhatsApp)</span>
         </a>
-        <a class="btn btn--ghost" href={CLINICA.telefoneHref}>Ligar {CLINICA.telefone}</a>
+        <a class="btn btn--ghost" href={CLINICA.telefoneHref}><span class="sr-only">Ligar para a clínica: </span><span aria-hidden="true">Ligar </span>{CLINICA.telefone}</a>
       </div>
     </div>
     <MapCard />

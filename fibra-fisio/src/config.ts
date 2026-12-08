@@ -38,9 +38,8 @@ export const wa = (text: string = WA_MSG.padrao) =>
  * Vazio = só as fibras animadas. O vídeo só toca em telas grandes e sem "reduzir movimento". */
 export const HERO_VIDEO = '';
 
-/* ---------- Modo apresentação ---------- */
+/* ---------- Fora do Google enquanto estiver no github.io (troque para 'false' só no domínio oficial) ---------- */
 export const NOINDEX = env.PUBLIC_NOINDEX !== 'false';
-export const PROPOSTA = env.PUBLIC_PROPOSTA !== 'false';
 
 /* ---------- Endereços internos (respeitam o /repositorio do GitHub Pages) ---------- */
 const BASE = env.BASE_URL.replace(/\/$/, '');

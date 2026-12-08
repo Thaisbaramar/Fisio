@@ -161,7 +161,7 @@ Observações:
 
 ## 7. Antes de publicar no domínio oficial (depois do "sim" dele)
 
-- [ ] No `deploy.yml` ou no servidor: `PUBLIC_NOINDEX: 'false'`, `PUBLIC_PROPOSTA: 'false'`,
+- [ ] No `deploy.yml` ou no servidor: `PUBLIC_NOINDEX: 'false'`,
       `SITE_URL=https://fibrafisio.com.br` e `BASE_PATH=/`.
 - [ ] **Blog:** o site atual (nginx + PHP) responde em `/blog` e `/blog/post-N`. A página `/blog` deste site usaria o
       mesmo endereço. Decidir antes: tirar a página `/blog` daqui e o menu apontar para o blog atual, ou migrar o blog.
@@ -173,11 +173,24 @@ Observações:
       "o maior centro do Brasil" e a lista de indicações da Microfisioterapia.
 - [ ] Trocar as fotos do Instagram pelas originais da clínica.
 
+### Fotos e conteúdo que dependem da clínica (o site funciona sem eles; cada item aparece sozinho quando o arquivo entra)
+
+| O quê | Onde salvar | Nomes dos arquivos |
+|---|---|---|
+| Atletas e equipes (com autorização) | `src/assets/atletas/` | 8 nomes no `LEIA-ME.txt` da pasta (≥ 1000 px) |
+| Fotos 360° (sem pacientes no quadro) | `src/assets/tour/` | 10 nomes no `LEIA-ME.txt`; com 1 foto já nasce a página `/tour` |
+| Equipe (com autorização de cada pessoa) | `src/assets/equipe/` | 16 nomes no `LEIA-ME.txt`; com 4+ fotos aparece a faixa na home |
+| Fotos de RPG, Coluna e Osteopatia, Pilates | `src/assets/servicos/` + campo `foto` em `src/data/clinica.ts` | livre |
+| Posts do Instagram | segredo `INSTAGRAM_FEED_URL` (Behold) no GitHub | `src/data/instagram.json` se preenche sozinho |
+| Vídeo do topo (opcional) | `HERO_VIDEO` em `src/config.ts` | ver `INSTRUCOES-IA.md` |
+
+Conferir com a clínica: grafia "Rayana Furtado Guimaraes Fedoce" (sem til, como no site atual).
+
 ## Estrutura
 
 ```
 src/
-  config.ts            contato, WhatsApp, modo apresentação, vídeo do topo
+  config.ts            contato, WhatsApp, fora do Google (NOINDEX), vídeo do topo
   data/                textos (serviços, equipe, especialidades, atletas, blog)
   assets/servicos/     fotos dos serviços
   assets/brand/        logos oficiais (SVG)
@@ -199,5 +212,8 @@ public/media/          vídeo institucional (versão leve, sem som)
 ```
 
 Acessibilidade: painel do menu com o resto da página inerte, Esc fecha e o foco volta para a aba, link "Pular para o conteúdo", vídeo com botão de pausa, contraste AA.
+Teclado: contorno de foco visível que segue o formato do botão; no "Onde dói?", focar um botão acende a região no corpo;
+no tour 360°, setas giram e + / − aproximam. Nada se mexe sozinho por muito tempo: as fibras param 6 s depois da última
+rolagem ou movimento do mouse, e o "Onde dói?" mostra só 3 regiões antes de parar.
 Com "reduzir movimento" ligado: sem rolagem suave, sem animação na troca de página, fibras já alinhadas, fio já desenhado e
 desenhos parados.

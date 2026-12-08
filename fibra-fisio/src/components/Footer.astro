@@ -1,6 +1,6 @@
 ---
 import Logo from './Logo.astro';
-import { CLINICA, NAV, PROPOSTA, url } from '../config';
+import { CLINICA, NAV, url } from '../config';
 const ano = new Date().getFullYear();
 ---
 
@@ -29,7 +29,6 @@ const ano = new Date().getFullYear();
     </div>
     <div class="ftr__base">
       <span>© {ano} Fibra Fisio. Brusque, SC. Todos os direitos reservados.</span>
-      {PROPOSTA && <span>Proposta de site, versão de apresentação.</span>}
     </div>
     <div class="ftr__mark" aria-hidden="true"><Logo label="" /></div>
   </div>

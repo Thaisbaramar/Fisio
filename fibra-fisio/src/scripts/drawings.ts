@@ -8,7 +8,6 @@
  * - objetos dos atletas (bola, luva, esquis...) se desenham traço a traço.
  */
 import { gsap } from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 export function initDrawings(reduce: boolean) {
   const gonios = document.querySelectorAll<SVGSVGElement>('[data-gonio]');
@@ -57,9 +56,11 @@ export function initDrawings(reduce: boolean) {
   });
 
   // lista em onda: linhas pares e ímpares deslizam em sentidos opostos
+  // (no celular e tablet o deslize é curto: com 48 px o fim das linhas saía da tela)
+  const passo = window.matchMedia('(max-width: 899px)').matches ? 10 : 48;
   document.querySelectorAll<HTMLElement>('[data-flow] > li').forEach((li, i) => {
     const dir = i % 2 ? -1 : 1;
-    gsap.fromTo(li, { x: 48 * dir }, { x: -48 * dir, ease: 'none', scrollTrigger: { trigger: li, start: 'top bottom', end: 'bottom top', scrub: true } });
+    gsap.fromTo(li, { x: passo * dir }, { x: -passo * dir, ease: 'none', scrollTrigger: { trigger: li, start: 'top bottom', end: 'bottom top', scrub: true } });
   });
 
   // trilho horizontal (só desktop; no celular é arrastar com o dedo)

@@ -181,7 +181,7 @@ export const BLOG = [
   { titulo: 'Como prevenir dores e lesões no retorno às atividades após as férias de fim de ano', href: 'https://fibrafisio.com.br/blog/post-14' },
   { titulo: 'A busca por conhecimento e aprimoramento', href: 'https://fibrafisio.com.br/blog/post-13' },
   { titulo: 'Curso de Primeiros Socorros', href: 'https://fibrafisio.com.br/blog/post-12' },
-  { titulo: 'MAC (Método de Aceleração Cicatricial) chega à Brusque!', href: 'https://fibrafisio.com.br/blog/post-9' },
+  { titulo: 'MAC (Método de Aceleração Cicatricial) chega a Brusque!', href: 'https://fibrafisio.com.br/blog/post-9' },
   { titulo: 'Técnica internacional pode tratar lesões de forma mais rápida e segura', href: 'https://fibrafisio.com.br/blog/post-8' },
 ];
 

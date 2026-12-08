@@ -83,11 +83,11 @@ ul[role='list'], ol[role='list'] { list-style: none; padding: 0; }
   overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
 }
 .skip {
-  position: fixed; left: 12px; top: -60px; z-index: 200;
+  position: fixed; left: 12px; top: 12px; z-index: 200; transform: translateY(-200%);
   background: var(--osso); color: var(--carvao); padding: 10px 16px; border-radius: 999px;
-  font-weight: 650; text-decoration: none; transition: top 0.2s;
+  font-weight: 650; text-decoration: none; transition: transform 0.2s;
 }
-.skip:focus { top: 12px; }
+.skip:focus { transform: none; }
 
 /* ---------- temas de seção ---------- */
 .t-dark  { background: var(--musgo); color: var(--osso); --linha: var(--linha-escura); --apoio: var(--apoio-escuro); --focus: var(--broto); }
@@ -243,9 +243,6 @@ body[data-wa-inline] .hdr__nav .btn {
 .wa-float { transition: opacity 0.3s, transform 0.35s var(--ease-out), visibility 0.3s, background-color 0.2s; }
 body[data-hero-on] .wa-float,
 body[data-wa-inline] .wa-float { opacity: 0; visibility: hidden; transform: translateY(18px); }
-@media (max-width: 759px) {
-  .ftr { padding-bottom: 104px; } /* espaço do botão flutuante fica dentro do rodapé (sem faixa clara embaixo) */
-}
 /* celular estreito: só o ícone, num círculo (cobre menos texto) */
 @media (max-width: 479px) {
   .wa-float { width: 56px; min-height: 56px; padding: 0; justify-content: center; border-radius: 50%; }
@@ -379,25 +376,37 @@ body[data-wa-inline] .wa-float { opacity: 0; visibility: hidden; transform: tran
 
 /* ---------- rodapé ---------- */
 .ftr { padding-block: clamp(56px, 8vw, 96px) 32px; }
-.ftr__grid { display: grid; gap: 36px; }
-@media (min-width: 900px) { .ftr__grid { grid-template-columns: 1.2fr 1fr 1fr; } }
-.ftr__logo svg { height: 56px; width: auto; }
-.ftr ul { list-style: none; padding: 0; display: grid; gap: 8px; }
-/* celular: páginas em duas colunas (rodapé mais curto) */
-@media (max-width: 899px) { .ftr nav ul { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 24px; } }
-.ftr a { text-decoration: none; }
-.ftr a:hover { text-decoration: underline; text-underline-offset: 0.25em; }
-/* logo grande no fim da página, translúcida, sumindo para baixo */
-/* logo grande do rodapé: só a parte de cima aparece, saindo pela borda (rodapé mais curto) */
-.ftr__mark { margin-top: clamp(28px, 4vw, 56px); height: clamp(84px, 17vw, 220px); overflow: hidden; pointer-events: none; }
-.ftr__mark svg { display: block; width: 100%; height: auto; }
-.ftr__mark .logo .cls-1 { fill: rgb(118 174 115 / 0.16); }
-.ftr__mark .logo .cls-2 { fill: rgb(245 245 242 / 0.07); }
-.ftr__mark {
-  -webkit-mask-image: linear-gradient(to bottom, #000 30%, transparent 100%);
-  mask-image: linear-gradient(to bottom, #000 30%, transparent 100%);
+/* onde existe o botão flutuante do WhatsApp, o fim do rodapé deixa espaço para ele (não cobre o texto) */
+@media (max-width: 1119px) { .ftr { padding-bottom: 104px; } }
+.ftr__grid { display: grid; gap: 44px; }
+@media (min-width: 900px) { .ftr__grid { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.5fr) minmax(0, 0.7fr); column-gap: clamp(32px, 5vw, 80px); } }
+.ftr__logo { display: inline-block; }
+.ftr__logo svg { height: 56px; width: auto; display: block; }
+.ftr__sobre { margin-top: 18px; max-width: 22ch; color: var(--apoio-escuro); }
+/* títulos das colunas na mesma voz do site: condensado, caixa alta */
+.ftr__h { font-size: 1.375rem; font-weight: 780; font-stretch: 72%; text-transform: uppercase; line-height: 1; margin-bottom: 18px; }
+.ftr a { text-decoration: none; transition: color 0.2s; }
+.ftr a:hover { color: var(--broto); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.25em; }
+/* ficha: rótulo e dado na mesma linha, separados por fios finos */
+.ftr__ficha { border-top: 1px solid var(--linha-escura); }
+.ftr__ficha > div {
+  display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); gap: 16px; align-items: baseline;
+  padding-block: 13px; border-bottom: 1px solid var(--linha-escura);
 }
-.ftr__base { margin-top: 48px; padding-top: 20px; border-top: 1px solid var(--linha-escura); display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: space-between; color: var(--apoio-escuro); font-size: var(--t-small); }
+.ftr__ficha dt { color: var(--apoio-escuro); font-size: var(--t-small); }
+@media (max-width: 599px) { .ftr__ficha > div { grid-template-columns: 5.25rem minmax(0, 1fr); gap: 12px; } }
+.ftr__ficha dd { margin: 0; overflow-wrap: anywhere; }
+.ftr__ficha address { font-style: normal; color: var(--osso); }
+.ftr__rota { display: inline-block; margin-top: 8px; color: var(--broto); font-size: var(--t-small); font-weight: 600; }
+.ftr__paginas { list-style: none; padding: 0; display: grid; gap: 10px; }
+@media (max-width: 899px) { .ftr__paginas { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 24px; } }
+@media (min-width: 900px) { .ftr__paginas { padding-top: 13px; } } /* alinha com a primeira linha da ficha */
+/* assinatura: o logo inteiro, de ponta a ponta, em tom baixo mas legível (antes cortado e quase invisível) */
+.ftr__mark { margin-top: clamp(48px, 7vw, 96px); pointer-events: none; }
+.ftr__mark svg { display: block; width: 100%; height: auto; }
+.ftr__mark .logo .cls-1 { fill: rgb(118 174 115 / 0.5); }
+.ftr__mark .logo .cls-2 { fill: rgb(245 245 242 / 0.13); }
+.ftr__base { margin-top: clamp(28px, 4vw, 48px); padding-top: 20px; border-top: 1px solid var(--linha-escura); display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: space-between; color: var(--apoio-escuro); font-size: var(--t-small); }
 
 /* ---------- menos movimento ---------- */
 @media (prefers-reduced-motion: reduce) {

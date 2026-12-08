@@ -2,34 +2,59 @@
 import Logo from './Logo.astro';
 import { CLINICA, NAV, url } from '../config';
 const ano = new Date().getFullYear();
+/* ficha de contato: rótulo à esquerda, dado à direita, sempre no mesmo formato */
+const FICHA = [
+  { rotulo: 'Telefone', texto: CLINICA.telefone, href: CLINICA.telefoneHref },
+  { rotulo: 'E-mail', texto: CLINICA.email, href: `mailto:${CLINICA.email}` },
+  { rotulo: 'Instagram', texto: '@fibrafisio', href: CLINICA.instagram, fora: true },
+  { rotulo: 'Facebook', texto: '/fibrafisio', href: CLINICA.facebook, fora: true },
+];
 ---
 
 <footer class="ftr t-dark" data-tone="dark">
   <div class="wrap">
     <div class="ftr__grid">
-      <div>
+      <div class="ftr__marca">
         <a class="ftr__logo" href={url('/')} aria-label="Fibra Fisio, página inicial"><Logo label="" /></a>
-        <address class="muted" style="font-style:normal;margin-top:20px">
-          {CLINICA.endereco.map((l) => <>{l}<br /></>)}
-        </address>
+        <p class="ftr__sobre">Fisioterapia e reabilitação esportiva em Brusque, SC.</p>
       </div>
-      <div>
-        <h2 class="h3" style="margin-bottom:14px">Contato</h2>
-        <ul>
-          <li><a href={CLINICA.telefoneHref}>{CLINICA.telefone}</a></li>
-          <li><a href={`mailto:${CLINICA.email}`}>{CLINICA.email}</a></li>
-          <li><a href={CLINICA.instagram} target="_blank" rel="noopener">Instagram @fibrafisio</a></li>
-          <li><a href={CLINICA.facebook} target="_blank" rel="noopener">Facebook</a></li>
-        </ul>
-      </div>
-      <nav aria-label="Rodapé">
-        <h2 class="h3" style="margin-bottom:14px">Páginas</h2>
-        <ul>{NAV.map((n) => <li><a href={url(n.href)}>{n.label}</a></li>)}</ul>
+
+      <section class="ftr__col" aria-labelledby="ftr-contato">
+        <h2 class="ftr__h" id="ftr-contato">Contato</h2>
+        <dl class="ftr__ficha">
+          {
+            FICHA.map((f) => (
+              <div>
+                <dt>{f.rotulo}</dt>
+                <dd>
+                  <a href={f.href} {...(f.fora ? { target: '_blank', rel: 'noopener' } : {})}>
+                    {f.texto}
+                    {f.fora && <span class="sr-only"> (abre em outra aba)</span>}
+                  </a>
+                </dd>
+              </div>
+            ))
+          }
+          <div>
+            <dt>Endereço</dt>
+            <dd>
+              <address>{CLINICA.endereco.map((l, i) => <>{i > 0 && <br />}{l.replace(/Box (\d+)/, 'Box\u00a0$1')}</>)}</address>
+              <a class="ftr__rota" href={CLINICA.mapaRota} target="_blank" rel="noopener">
+                Como chegar<span class="sr-only"> (abre o Google Maps)</span>
+              </a>
+            </dd>
+          </div>
+        </dl>
+      </section>
+
+      <nav class="ftr__col" aria-labelledby="ftr-paginas">
+        <h2 class="ftr__h" id="ftr-paginas">Páginas</h2>
+        <ul class="ftr__paginas">{NAV.map((n) => <li><a href={url(n.href)}>{n.label}</a></li>)}</ul>
       </nav>
     </div>
+    <div class="ftr__mark" aria-hidden="true"><Logo label="" /></div>
     <div class="ftr__base">
       <span>© {ano} Fibra Fisio. Brusque, SC. Todos os direitos reservados.</span>
     </div>
-    <div class="ftr__mark" aria-hidden="true"><Logo label="" /></div>
   </div>
 </footer>

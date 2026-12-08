@@ -1,0 +1,58 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import CtaBand from '../components/CtaBand.astro';
+import Thread from '../components/Thread.astro';
+import Motion from '../components/Motion.astro';
+import EspFoto from '../components/EspFoto.astro';
+import { url } from '../config';
+import { ESPECIALIDADES } from '../data/clinica';
+const ONDA = [0, 0.14, 0.3, 0.42, 0.34, 0.18, 0.05, 0.16];
+---
+
+<Base title="Especialidades" description="Ortopedia, neurológica, RPG, hidroterapia, osteopatia, microfisioterapia, Pilates, treino e natação: tudo na Fibra Fisio." mainClass="flow-main">
+  <Thread start="#lista" end="#cta-wa" />
+  <PageHead
+    kicker="Especialidades"
+    lines={['Tudo sob', 'o mesmo teto.']}
+    lead="O paciente pode passar por todas as especialidades dentro de um só lugar."
+    seed={9}
+  />
+
+  <section class="sec esp layer t-light" data-tone="light" id="lista" aria-label="Lista de especialidades">
+    <div class="wrap">
+      <ul class="flow" role="list" data-flow>
+        {
+          ESPECIALIDADES.map((e, i) => (
+            <li style={`--x:${ONDA[i]}`} data-pv={e.foto ? '' : undefined}>
+              <h2 class="flow__name">{e.nome}</h2>
+              {e.foto && <EspFoto arquivo={e.foto} nome={e.nome} parte="botao" />}
+              <p class="flow__detail">{e.detalhe}</p>
+              {e.foto && <EspFoto arquivo={e.foto} nome={e.nome} parte="foto" />}
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="sec t-dark layer" data-tone="dark" aria-labelledby="h-junto">
+    <Motion kind="jump" />
+    <div class="wrap duo">
+      <div class="stack" data-way="0.95" data-way-y="0.5">
+        <h2 class="h2" id="h-junto">Um time que conversa entre si</h2>
+        <p class="lead measure">
+          Fisioterapeutas, médicos, educadores físicos e nutricionistas integram a equipe e fazem atualizações
+          constantes, para trazer os melhores tratamentos e treinamentos.
+        </p>
+        <p><a class="btn btn--ghost" href={url('/equipe')}>Conhecer a equipe</a></p>
+      </div>
+    </div>
+  </section>
+
+  <CtaBand />
+</Base>
+
+<style>
+  section :global(.motion--jump) { right: 4%; top: 8%; width: min(520px, 70vw); }
+</style>

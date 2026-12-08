@@ -1,0 +1,22 @@
+---
+/* Foto dentro de uma forma do logo, com recorte opcional (zoom/origem). */
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+interface Props {
+  src: ImageMetadata;
+  alt: string;
+  shape?: 'drop' | 'leaf' | 'dot' | 'pill' | 'card';
+  ratio?: string;
+  zoom?: number;
+  origin?: string;
+  pos?: string;
+  sizes?: string;
+  class?: string;
+  loading?: 'lazy' | 'eager';
+}
+const { src, alt, shape = 'card', ratio = '4 / 5', zoom = 1, origin = '50% 50%', pos, sizes = '(min-width: 960px) 40vw, 92vw', class: cls, loading = 'lazy' } = Astro.props;
+---
+
+<div class:list={['shot', `shot--${shape}`, cls]} style={`--ratio:${ratio};--zoom:${zoom};--origin:${origin}`}>
+  <Image src={src} alt={alt} widths={[360, 540, 720, 1000, 1400]} sizes={sizes} loading={loading} style={pos ? `object-position:${pos}` : undefined} />
+</div>

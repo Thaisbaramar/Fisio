@@ -1,0 +1,88 @@
+---
+import type { ImageMetadata } from 'astro';
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import CtaBand from '../components/CtaBand.astro';
+import Thread from '../components/Thread.astro';
+import Shot from '../components/Shot.astro';
+import { CLINICA } from '../config';
+import { BLOG } from '../data/clinica';
+import { RECORTE, foto } from '../data/fotos';
+import ig from '../data/instagram.json';
+
+/* posts do Instagram baixados pelo scripts/instagram-sync.mjs (GitHub Actions, todo dia) */
+const files = import.meta.glob<{ default: ImageMetadata }>('../assets/instagram/*.{jpg,jpeg,png,webp}', { eager: true });
+const porArquivo = new Map(Object.entries(files).map(([k, v]) => [k.split('/').pop()!, v.default]));
+type Post = { id: string; arquivo: string; link: string; data: string | null; tipo: string; legenda: string };
+const posts = (ig.posts as Post[]).filter((p) => porArquivo.has(p.arquivo)).slice(0, 9);
+const temFeed = posts.length > 0;
+
+/* enquanto o feed não estiver ligado: fotos que já são posts do Instagram da clínica */
+const RESERVA = ['keiser-1', 'neuro-4', 'hidroterapia-1', 'btl4000-1', 'pressoterapia-1', 'desenvolvimento-1'];
+
+const dataBR = new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' });
+const legenda = (t: string) => t.replace(/\s+/g, ' ').trim();
+---
+
+<Base title="Blog" description="Novidades da Fibra Fisio: posts do Instagram e artigos do blog." mainClass="flow-main">
+  <Thread start="#instagram" end="#cta-wa" />
+  <PageHead kicker="Blog" lines={['Fique por', 'dentro.']} lead="O que está acontecendo na clínica, direto do nosso Instagram, e os artigos do blog." seed={21} />
+
+  <section class="sec t-dark layer" data-tone="dark" id="instagram" aria-labelledby="h-ig">
+    <div class="wrap">
+      <h2 class="h2" id="h-ig" style="margin-bottom:clamp(28px,4vw,48px)">No Instagram<br />@{ig.usuario}</h2>
+
+      {
+        temFeed ? (
+          <ul class="ig-grid" role="list">
+            {posts.map((p) => (
+              <li>
+                <a class="ig-post" href={p.link} target="_blank" rel="noopener">
+                  <Shot src={porArquivo.get(p.arquivo)!} alt={legenda(p.legenda).slice(0, 120) || 'Post do Instagram da Fibra Fisio'} shape="card" ratio="1 / 1" sizes="(min-width: 900px) 30vw, 46vw" />
+                  {p.data && <span class="ig-post__meta">{dataBR.format(new Date(p.data))}{p.tipo === 'VIDEO' ? ', vídeo' : ''}</span>}
+                  {p.legenda && <span class="ig-post__cap">{legenda(p.legenda)}</span>}
+                  <span class="sr-only"> (abre o post no Instagram)</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <ul class="ig-grid" role="list">
+            {RESERVA.map((nome) => (
+              <li>
+                <a class="ig-post" href={CLINICA.instagram} target="_blank" rel="noopener">
+                  <Shot src={foto(nome)} alt="" shape="card" ratio="1 / 1" sizes="(min-width: 900px) 30vw, 46vw" {...(RECORTE[nome] ?? {})} />
+                  <span class="sr-only">Ver no Instagram @{ig.usuario}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        )
+      }
+      <p class="more"><a class="btn btn--ghost" href={CLINICA.instagram} target="_blank" rel="noopener">Seguir @{ig.usuario} no Instagram<span class="sr-only"> (abre em outra aba)</span></a></p>
+    </div>
+  </section>
+
+  <section class="sec t-light layer" data-tone="light" aria-labelledby="h-artigos">
+    <div class="wrap">
+      <h2 class="h2" id="h-artigos" data-way="0.96" data-way-y="0.5" style="margin-bottom:clamp(28px,4vw,48px)">Artigos do blog</h2>
+      <ul class="athletes" role="list">
+        {
+          BLOG.map((p, i) => (
+            <li style={`--x:${[0, 0.14, 0.28, 0.18, 0.06, 0.12][i] ?? 0}`}>
+              <a class="athlete" href={p.href} target="_blank" rel="noopener">
+                <span class="athlete__name" style="font-size:clamp(1.5rem,3.6vw,2.75rem)">{p.titulo}</span>
+                <span class="athlete__txt">Ler no blog<span class="sr-only"> (abre em outra aba)</span></span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <p style="margin-top:36px" data-way="0.04" data-way-y="0.5">
+        <a class="btn btn--ghost" href={CLINICA.blog} target="_blank" rel="noopener">Ver todos os posts</a>
+      </p>
+    </div>
+  </section>
+
+  <CtaBand />
+</Base>

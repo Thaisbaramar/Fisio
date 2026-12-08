@@ -1,0 +1,72 @@
+---
+/*
+ * Tour 360°. A página só é gerada quando existe pelo menos uma foto em src/assets/tour/.
+ */
+import { getImage } from 'astro:assets';
+import 'pannellum/build/pannellum.css';
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { TOUR, AJUSTES_TOUR } from '../data/tour';
+
+export function getStaticPaths() {
+  return TOUR.length ? [{ params: { tour: 'tour' } }] : [];
+}
+
+const cenas = await Promise.all(
+  TOUR.map(async (e) => {
+    const img = await getImage({ src: e.img, width: Math.min(4096, e.img.width), format: 'jpg', quality: 82 });
+    const a = AJUSTES_TOUR[e.id] ?? {};
+    return {
+      id: e.id,
+      nome: e.nome,
+      src: img.src,
+      pitch: a.pitch ?? 0,
+      yaw: a.yaw ?? 0,
+      passagens: (a.passagens ?? [])
+        .filter((p) => TOUR.some((t) => t.id === p.para))
+        .map((p) => ({ ...p, nome: TOUR.find((t) => t.id === p.para)!.nome })),
+    };
+  }),
+);
+---
+
+<Base title="Tour 360°" description="Conheça por dentro a estrutura da Fibra Fisio em Brusque (SC), em fotos 360°.">
+  <PageHead
+    kicker="Tour 360°"
+    lines={['Os 2.500 m²', 'em 360°.']}
+    lead="Arraste a foto para olhar em volta. Para mudar de espaço, escolha logo abaixo."
+    seed={17}
+  />
+
+  <section class="sec t-dark tour" data-tone="dark" aria-labelledby="h-tour">
+    <div class="wrap">
+      <h2 class="sr-only" id="h-tour">Espaços da clínica</h2>
+      <div class="tour__stage">
+        <div class="tour__viewer" id="tour-viewer" data-tour={JSON.stringify(cenas)} role="img" aria-label="Foto 360° do espaço escolhido"></div>
+        <p class="tour__name glass" aria-live="polite" data-tour-name>{cenas[0].nome}</p>
+        <p class="tour__coords glass" hidden data-tour-coords></p>
+      </div>
+      {
+        cenas.length > 1 && (
+          <ul class="tour__list" role="list">
+            {cenas.map((c, i) => (
+              <li>
+                <button class="tour__chip" type="button" data-tour-go={c.id} aria-pressed={i === 0 ? 'true' : 'false'}>
+                  {c.nome}
+                </button>
+              </li>
+            ))}
+          </ul>
+        )
+      }
+    </div>
+  </section>
+
+  <CtaBand />
+</Base>
+
+<script>
+  import { initTour } from '../scripts/tour';
+  initTour();
+</script>

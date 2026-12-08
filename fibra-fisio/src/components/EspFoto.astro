@@ -1,0 +1,28 @@
+---
+/*
+ * Foto de uma especialidade na lista em onda.
+ * Bolinha ao lado do nome (forma do logo) que abre a foto ali mesmo com um toque;
+ * no computador, passar o mouse pela linha mostra a foto flutuando junto ao ponteiro.
+ */
+import { Image } from 'astro:assets';
+import { foto, RECORTE } from '../data/fotos';
+/* parte: 'botao' vai logo depois do nome; 'foto' vai depois da descrição */
+interface Props { arquivo: string; nome: string; parte: 'botao' | 'foto' }
+const { arquivo, nome, parte } = Astro.props;
+const img = foto(arquivo);
+const c = RECORTE[arquivo] ?? { zoom: 1, origin: '50% 50%' };
+const id = `pv-${arquivo}`;
+---
+
+{parte === 'botao' ? (
+<button class="flow__dot" type="button" aria-expanded="false" aria-controls={id} data-pv-btn>
+  <span class="flow__dot-in"><Image src={img} alt="" widths={[96]} sizes="48px" style={`transform:scale(${c.zoom});transform-origin:${c.origin}`} /></span>
+  <span class="sr-only">Ver foto: {nome}</span>
+</button>
+) : (
+<div class="flow__fig" id={id} hidden data-pv-fig>
+  <div class="shot shot--drop" style={`--ratio:4 / 5;--zoom:${c.zoom};--origin:${c.origin}`}>
+    <Image src={img} alt={nome} widths={[360, 540, 720]} sizes="(min-width: 720px) 300px, 70vw" loading="lazy" />
+  </div>
+</div>
+)}

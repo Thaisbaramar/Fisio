@@ -1,0 +1,87 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import WaIcon from '../components/WaIcon.astro';
+import CtaBand from '../components/CtaBand.astro';
+import Thread from '../components/Thread.astro';
+import Shot from '../components/Shot.astro';
+import { wa, WA_MSG } from '../config';
+import { SERVICOS } from '../data/servicos';
+import { RECORTE, foto } from '../data/fotos';
+
+const crop = (nome: string) => RECORTE[nome] ?? { zoom: 1, origin: '50% 50%' };
+---
+
+<Base title="Serviços" description="Tratamentos e equipamentos da Fibra Fisio: hidroterapia, Keiser, BTL-4000, Neuro Tois 3.0, órteses personalizadas e mais." mainClass="flow-main">
+  <Thread start={`#${SERVICOS[0].slug}`} end="#cta-wa" />
+  <PageHead
+    kicker="Serviços"
+    lines={['O que fazemos', 'e como funciona.']}
+    lead="Cada tratamento e equipamento da clínica, com explicação e imagens."
+    seed={5}
+  />
+
+  <nav class="svc-index" aria-label="Serviços nesta página">
+    <div class="wrap">
+      <ul role="list">
+        {SERVICOS.map((s) => <li><a class="chip" href={`#${s.slug}`}>{s.nome}</a></li>)}
+      </ul>
+    </div>
+  </nav>
+
+  {
+    SERVICOS.map((s, i) => {
+      const [first, ...rest] = s.fotos;
+      return (
+        <section
+          class:list={['svc2', i % 2 ? 'svc2--rev t-light' : 't-dark']}
+          data-tone={i % 2 ? 'light' : 'dark'}
+          id={s.slug}
+          aria-labelledby={`h-${s.slug}`}
+        >
+          <div class="wrap svc2__grid">
+            <div class="svc2__media" data-way={i % 2 ? '0.97' : '0.03'} data-way-y="0.4">
+              <Shot src={foto(first.arquivo)} alt={first.alt} shape="card" ratio="1 / 1" {...crop(first.arquivo)} loading={i < 1 ? 'eager' : 'lazy'} />
+              {rest.length > 0 && (
+                <div class="svc2__thumbs">
+                  {rest.map((f) => (
+                    <Shot src={foto(f.arquivo)} alt={f.alt} shape="dot" ratio="1 / 1" sizes="120px" {...crop(f.arquivo)} />
+                  ))}
+                </div>
+              )}
+            </div>
+            <div>
+              <h2 class="h2" id={`h-${s.slug}`}>{s.nome}</h2>
+              <div class="tags">{s.tags.map((t) => <span class="tag">{t}</span>)}</div>
+              <p class="lead" style="margin-top:24px">{s.oQueE}</p>
+              <div class="panel svc2__panel">
+                <h3>Como funciona</h3>
+                <ul>
+                  {s.comoFunciona.map((c) => {
+                    /* item longo no formato "rótulo: a; b; c" vira rótulo + lista curta */
+                    const m = c.match(/^(.*?):\s(.+;.+)$/);
+                    return m ? (
+                      <li>
+                        {m[1]}:
+                        <ul class="svc2__sub">{m[2].split(/;\s*/).map((x) => <li>{x}</li>)}</ul>
+                      </li>
+                    ) : (
+                      <li>{c}</li>
+                    );
+                  })}
+                </ul>
+              </div>
+              <p style="margin-top:28px">
+                <a class="btn" href={wa(WA_MSG.servico(s.nome))} target="_blank" rel="noopener">
+                  <WaIcon />Perguntar no WhatsApp<span class="sr-only"> sobre {s.nome} (abre o WhatsApp)</span>
+                </a>
+              </p>
+            </div>
+          </div>
+        </section>
+      );
+    })
+  }
+
+  <CtaBand />
+</Base>

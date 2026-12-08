@@ -1,0 +1,89 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import CtaBand from '../components/CtaBand.astro';
+import Thread from '../components/Thread.astro';
+import Shot from '../components/Shot.astro';
+import Motion from '../components/Motion.astro';
+import { CLINICA, url } from '../config';
+import { ESTRUTURA } from '../data/clinica';
+import { TOUR } from '../data/tour';
+import academia from '../assets/cenas/academia.jpg';
+import fachada from '../assets/cenas/fachada.jpg';
+
+const ONDA = [0, 0.16, 0.32, 0.44, 0.36, 0.2, 0.06, 0.14, 0.28];
+---
+
+<Base title="A clínica" description="Conheça a estrutura da Fibra Fisio em Brusque (SC): 2.500 m² com piscina aquecida, quadra de areia, academia e estúdio de Pilates." mainClass="flow-main">
+  <Thread start="#espaco" end="#cta-wa" />
+  <PageHead kicker="A clínica" lines={['Não tratamos', 'só a dor.', 'Devolvemos', 'o movimento.']} seed={3} />
+
+  <section class="sec t-dark layer" data-tone="dark" id="espaco" aria-labelledby="h-espaco">
+    <div class="wrap duo">
+      <div class="stack" data-way="0.04" data-way-y="1.2">
+        <h2 class="h2" id="h-espaco">O espaço</h2>
+        <p class="lead measure">
+          Um projeto arquitetônico moderno, pensado para proporcionar bem-estar em todas as etapas dos mais diversos
+          tratamentos e terapias.
+        </p>
+        <p class="measure muted">
+          Os espaços foram planejados para reunir os serviços no mesmo ambiente, de forma que um não interfira no outro
+          e, ao mesmo tempo, agreguem entre si.
+        </p>
+      </div>
+      <figure data-way="0.97" data-way-y="0.3">
+        <Shot src={academia} alt="Academia da Fibra Fisio com atletas correndo nas esteiras" shape="drop" ratio="5 / 4" pos="24% 50%" />
+      </figure>
+    </div>
+  </section>
+
+  <section class="sec t-light layer" data-tone="light" aria-labelledby="h-comeco">
+    <div class="wrap duo duo--rev">
+      <div class="stack" data-way="0.96" data-way-y="1.1">
+        <p class="big-date" aria-hidden="true">Desde<br />2021</p>
+        <h2 class="h2" id="h-comeco">Como começou</h2>
+        <p class="lead measure">
+          Abrimos as portas em 21 de janeiro de 2021, aliando arquitetura inovadora com tecnologia, saúde e conhecimento.
+        </p>
+        <p class="measure muted">
+          Trouxemos profissionais que se transformaram em um verdadeiro time e juntos mudamos o conceito de fisioterapia
+          em toda a região.
+        </p>
+      </div>
+      <figure data-way="0.03" data-way-y="0.5">
+        <Shot src={fachada} alt="Entrada da Fibra Fisio, com o logo na fachada" shape="leaf" ratio="4 / 5" pos="62% 50%" />
+      </figure>
+    </div>
+  </section>
+
+  <section class="sec t-dark layer" data-tone="dark" aria-labelledby="h-video">
+    <Motion kind="run" frames={7} />
+    <div class="wrap">
+      <h2 class="h2" id="h-video" data-way="0.05" data-way-y="0.5" style="margin-bottom:clamp(28px,4vw,48px)">Veja por dentro</h2>
+      <div class="yt shot--drop" data-yt={CLINICA.youtube} data-title="Fibra Fisio, vídeo institucional" style="max-width:980px">
+        <img src={`https://i.ytimg.com/vi/${CLINICA.youtube}/hqdefault.jpg`} alt="" loading="lazy" decoding="async" />
+        <button type="button"><span>Assistir ao vídeo institucional</span></button>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec t-deep layer" data-tone="deep" aria-labelledby="h-estrutura">
+    <div class="wrap">
+      <h2 class="h2" id="h-estrutura" data-way="0.95" data-way-y="0.5">Nossa estrutura</h2>
+      <ul class="flow" role="list" data-flow>
+        {ESTRUTURA.map((e, i) => <li style={`--x:${ONDA[i]}`}><span class="flow__name">{e}</span></li>)}
+      </ul>
+      <p class="lead" style="margin-top:clamp(32px,5vw,56px);max-width:40ch;color:var(--apoio)" data-way="0.04" data-way-y="0.5">
+        Além disso, equipamentos tecnológicos importados e conhecidos mundialmente.
+      </p>
+      {TOUR.length > 0 && <p class="more"><a class="btn btn--ghost" href={url('/tour')}>Fazer o tour 360°</a></p>}
+    </div>
+  </section>
+
+  <CtaBand />
+</Base>
+
+<style>
+  section :global(.motion) { left: -2%; width: 96%; bottom: -6%; opacity: 0.8; }
+  .yt.shot--drop { overflow: hidden; }
+</style>

@@ -1,0 +1,23 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import { NAV, url } from '../config';
+---
+
+<Base title="Página não encontrada">
+  <PageHead
+    kicker="Erro 404"
+    lines={['Essa página', 'saiu do lugar.']}
+    lead="O endereço pode ter mudado. Escolha para onde ir:"
+    seed={31}
+  >
+    <ul class="nf__links" role="list">
+      {NAV.map((n) => <li><a class="link" href={url(n.href)}>{n.label}</a></li>)}
+    </ul>
+    <p style="margin-top:28px"><a class="btn" href={url('/')}>Voltar para o início</a></p>
+  </PageHead>
+</Base>
+
+<style>
+  .nf__links { list-style: none; padding: 0; margin: 20px 0 0; display: flex; flex-wrap: wrap; gap: 10px 26px; font-size: 1.0625rem; font-weight: 600; }
+</style>

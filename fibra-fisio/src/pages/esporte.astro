@@ -1,0 +1,110 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import CtaBand from '../components/CtaBand.astro';
+import Thread from '../components/Thread.astro';
+import Shot from '../components/Shot.astro';
+import Desenho from '../components/Desenho.astro';
+import { url } from '../config';
+import { PASSAGENS } from '../data/clinica';
+import { foto, fotoAtleta } from '../data/fotos';
+import academia from '../assets/cenas/academia.jpg';
+
+// agrupa por ano, mantendo a ordem cronológica
+const anos = [...new Set(PASSAGENS.map((p) => p.ano))].map((ano) => ({
+  ano,
+  itens: PASSAGENS.filter((p) => p.ano === ano),
+}));
+let n = 0; // contador global para alternar os lados
+---
+
+<Base
+  title="Esporte"
+  description="Seleção, clubes, medalhistas olímpicos e campeões mundiais que já passaram pela Fibra Fisio, em Brusque (SC)."
+  mainClass="flow-main"
+>
+  <Thread start="#atletas" end="#cta-wa" />
+  <PageHead
+    kicker="Esporte"
+    lines={['Onde o esporte', 'se recupera.']}
+    lead="Seleção, clubes, medalhistas olímpicos e campeões mundiais que já passaram pela Fibra Fisio."
+    seed={17}
+  />
+
+  <section class="sec t-dark layer" data-tone="dark" id="atletas" aria-labelledby="h-atletas">
+    <div class="wrap">
+      <h2 class="sr-only" id="h-atletas">Quem já passou por aqui</h2>
+      <ol class="tl" role="list">
+        {
+          anos.map(({ ano, itens }) => (
+            <li class="tl__ano">
+              <p class="tl__num" aria-hidden="true">{ano}</p>
+              <ol class="tl__itens" role="list">
+                {itens.map((p) => {
+                  const lado = n++ % 2 === 0 ? 'a' : 'b';
+                  const img = fotoAtleta(p.slug);
+                  return (
+                    <li class:list={['pass', `pass--${lado}`]}>
+                      <div class="pass__media" data-way={lado === 'a' ? '0.3' : '0.84'} data-way-m={lado === 'a' ? '0.1' : '0.9'}>
+                        {img ? (
+                          <Shot src={img} alt={`${p.nome} na Fibra Fisio`} shape="drop" ratio="1 / 1" sizes="(min-width: 900px) 260px, 150px" />
+                        ) : (
+                          <div class="pass__draw">
+                            <Desenho kind={p.desenho} />
+                          </div>
+                        )}
+                      </div>
+                      <div class="pass__body" data-way-m={lado === 'a' ? '0.025' : '0.975'} data-way-y-m="1.04">
+                        <p class="pass__when small">
+                          <time datetime={p.data}>{p.quando}</time>
+                        </p>
+                        <h3 class="pass__name">{p.nome}</h3>
+                        <p class="pass__role">{p.papel}</p>
+                        <p class="pass__txt">{p.texto}</p>
+                        {p.fala && (
+                          <figure class="pass__fala">
+                            <blockquote>
+                              <p>“{p.fala.texto}”</p>
+                            </blockquote>
+                            <figcaption class="small">{p.fala.autor}</figcaption>
+                          </figure>
+                        )}
+                        <a class="link small" href={p.link.href} target="_blank" rel="noopener">
+                          {p.link.rotulo}
+                          <span class="sr-only"> sobre {p.nome} (abre em nova aba)</span>
+                        </a>
+                      </div>
+                    </li>
+                  );
+                })}
+              </ol>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <section class="sec t-light layer" data-tone="light" aria-labelledby="h-estrutura-esporte">
+    <div class="wrap duo">
+      <div class="stack" data-way="0.04" data-way-y="1.1">
+        <h2 class="h2" id="h-estrutura-esporte">Estrutura para quem treina</h2>
+        <p class="lead measure">
+          Quadra de areia, grama sintética, academia e equipamentos como o Keiser, no mesmo prédio da fisioterapia.
+        </p>
+        <p><a class="btn btn--ghost" href={url('/servicos#keiser')}>Conhecer o Keiser</a></p>
+      </div>
+      <div class="duo__pair" data-way="0.97" data-way-y="0.3">
+        <Shot src={academia} alt="Atletas correndo nas esteiras da academia" shape="drop" ratio="5 / 4" pos="24% 50%" />
+        <Shot src={foto('keiser-1')} alt="Atleta treinando com equipamento Keiser" shape="dot" ratio="1 / 1" class="duo__dot" sizes="240px" />
+      </div>
+    </div>
+  </section>
+
+  <CtaBand />
+</Base>
+
+<style>
+  .duo__pair { position: relative; max-width: 560px; justify-self: end; width: 100%; }
+  .duo__pair :global(.duo__dot) { position: absolute; width: 38%; left: -8%; bottom: -12%; box-shadow: 0 0 0 6px var(--bg); }
+</style>

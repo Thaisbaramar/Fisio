@@ -1,0 +1,46 @@
+---
+/*
+ * Desenho de fundo, translúcido: estudo de movimento (corrida ou salto).
+ * Cada quadro aparece aos poucos com a rolagem (scripts/drawings.ts).
+ */
+import { jumpSequence, runSequence } from '../lib/poses';
+
+interface Props {
+  kind: 'run' | 'jump';
+  class?: string;
+  frames?: number;
+}
+const { kind, class: cls, frames = 7 } = Astro.props;
+const seq = kind === 'run' ? runSequence(frames) : jumpSequence();
+
+const pad = 40;
+const minX = -40;
+const maxX = seq.at(-1)!.dx + 40;
+const minY = Math.min(...seq.map((fr) => fr.dy)) - 30;
+const width = maxX - minX + pad;
+const height = 140 - minY;
+const viewBox = `${minX - pad / 2} ${minY} ${width} ${height}`;
+---
+
+<svg class:list={['motion', `motion--${kind}`, cls]} viewBox={viewBox} aria-hidden="true" focusable="false" data-motion>
+  {
+    kind === 'jump' && (
+      <g class="motion__ball">
+        <path class="motion__arc" d={`M${seq.at(-1)!.dx + 26} ${seq.at(-1)!.dy - 14} Q ${seq.at(-1)!.dx + 90} ${seq.at(-1)!.dy - 40} ${seq.at(-1)!.dx + 150} ${seq.at(-1)!.dy + 110}`} />
+        <circle cx={seq.at(-1)!.dx + 26} cy={seq.at(-1)!.dy - 14} r="7" />
+        <path d={`M${seq.at(-1)!.dx + 19} ${seq.at(-1)!.dy - 14}q7 -4 14 0M${seq.at(-1)!.dx + 26} ${seq.at(-1)!.dy - 21}q-4 7 0 14`} />
+      </g>
+    )
+  }
+  {
+    seq.map((fr, i) => (
+      <g class="motion__frame" style={`--i:${i};--n:${seq.length}`} transform={`translate(${fr.dx.toFixed(1)} ${fr.dy.toFixed(1)})`} data-frame>
+        <path class="motion__far" d={fr.far} />
+        <path class="motion__near" d={fr.near} />
+        <circle class="motion__head" cx={fr.head[0]} cy={fr.head[1]} r="6.2" />
+        {fr.joints.map((j) => <circle class="motion__joint" cx={j[0].toFixed(1)} cy={j[1].toFixed(1)} r="1.5" />)}
+      </g>
+    ))
+  }
+  <path class="motion__ground" d={`M${minX - 10} 97H${maxX + 10}`} />
+</svg>

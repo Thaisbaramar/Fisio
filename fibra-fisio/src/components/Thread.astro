@@ -1,0 +1,14 @@
+---
+/* O fio: desce pela página de "start" até "end" passando pelos pontos [data-way]. */
+interface Props { start: string; end: string; x?: number; xm?: number }
+const { start, end, x = 0.86, xm } = Astro.props;
+---
+
+<div class="thread" data-thread data-thread-start={start} data-thread-end={end} data-thread-x={x} data-thread-xm={xm ?? x} aria-hidden="true">
+  <svg preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+    <path class="thread__b" data-thread-path />
+    <path class="thread__c" data-thread-path />
+    <path class="thread__a" data-thread-path />
+    <g class="thread__tip" data-thread-tip><circle r="10"></circle><circle r="3.5"></circle></g>
+  </svg>
+</div>

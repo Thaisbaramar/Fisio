@@ -1,0 +1,185 @@
+---
+/*
+ * "Onde dói?": um corpo desenhado com fibras (mesma linguagem do topo).
+ * Tocar/clicar numa região acende as fibras dela e mostra quais especialidades da clínica cuidam
+ * daquilo, com um botão de WhatsApp com a mensagem já escrita. Não é diagnóstico.
+ * O desenho é gerado aqui, na publicação (sem custo no navegador além do clique).
+ */
+import { url, wa } from '../config';
+import WaIcon from './WaIcon.astro';
+
+type Id = 'cabeca' | 'pescoco' | 'ombro' | 'coluna' | 'mao' | 'quadril' | 'joelho' | 'pe';
+const REGIOES: { id: Id; nome: string; sub: string; esp: string[]; msg: string }[] = [
+  { id: 'cabeca', nome: 'Cabeça', sub: 'Lesões neurológicas, em adultos e crianças', esp: ['Neurológica', 'Hidroterapia'],
+    msg: 'Olá! Vim pelo site e queria saber sobre o tratamento para lesões neurológicas.' },
+  { id: 'pescoco', nome: 'Pescoço', sub: 'Dor e tensão na cervical', esp: ['Coluna e Osteopatia', 'RPG'],
+    msg: 'Olá! Vim pelo site. Estou com dor no pescoço e queria agendar uma avaliação.' },
+  { id: 'ombro', nome: 'Ombro', sub: 'Dor, lesão ou reabilitação', esp: ['Ortopedia e Traumatologia'],
+    msg: 'Olá! Vim pelo site. Estou com dor no ombro e queria agendar uma avaliação.' },
+  { id: 'coluna', nome: 'Coluna', sub: 'Dor nas costas, lombar e postura', esp: ['Coluna e Osteopatia', 'RPG', 'Pilates'],
+    msg: 'Olá! Vim pelo site. Estou com dor na coluna e queria agendar uma avaliação.' },
+  { id: 'mao', nome: 'Cotovelo, punho e mão', sub: 'Dor, lesão ou reabilitação', esp: ['Ortopedia e Traumatologia'],
+    msg: 'Olá! Vim pelo site. Estou com dor no cotovelo, punho ou mão e queria agendar uma avaliação.' },
+  { id: 'quadril', nome: 'Quadril', sub: 'Dor, lesão ou reabilitação', esp: ['Ortopedia e Traumatologia'],
+    msg: 'Olá! Vim pelo site. Estou com dor no quadril e queria agendar uma avaliação.' },
+  { id: 'joelho', nome: 'Joelho', sub: 'Dor, lesão ou reabilitação', esp: ['Ortopedia e Traumatologia'],
+    msg: 'Olá! Vim pelo site. Estou com dor no joelho e queria agendar uma avaliação.' },
+  { id: 'pe', nome: 'Tornozelo e pé', sub: 'Dor, entorse ou reabilitação', esp: ['Ortopedia e Traumatologia'],
+    msg: 'Olá! Vim pelo site. Estou com dor no tornozelo ou no pé e queria agendar uma avaliação.' },
+];
+
+/* ---------- geometria: cada parte do corpo é um "tubo" de fibras ao longo de uma linha ---------- */
+type Pt = [number, number];
+const CX = 160;
+const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+const perfil = (p: [number, number][], t: number) => {
+  for (let i = 1; i < p.length; i++) if (t <= p[i][0]) return lerp(p[i - 1][1], p[i][1], (t - p[i - 1][0]) / (p[i][0] - p[i - 1][0]));
+  return p[p.length - 1][1];
+};
+const naLinha = (pts: Pt[], t: number): Pt => {
+  const seg: number[] = [];
+  let tot = 0;
+  for (let i = 1; i < pts.length; i++) { const d = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); seg.push(d); tot += d; }
+  let alvo = t * tot;
+  for (let i = 0; i < seg.length; i++) {
+    if (alvo <= seg[i] || i === seg.length - 1) { const u = seg[i] ? Math.min(1, alvo / seg[i]) : 0; return [lerp(pts[i][0], pts[i + 1][0], u), lerp(pts[i][1], pts[i + 1][1], u)]; }
+    alvo -= seg[i];
+  }
+  return pts[pts.length - 1];
+};
+let semente = 7;
+const rnd = () => ((semente = (semente * 9301 + 49297) % 233280) / 233280);
+
+type Fio = { d: string; r: Id | ''; y: number; verde: boolean };
+const fios: Fio[] = [];
+const N = 26; // amostras ao longo de cada fio
+function tubo(pts: Pt[], larg: [number, number][], n: number, regiao: (t: number, s: number) => Id | '') {
+  for (let k = 0; k < n; k++) {
+    const s0 = -1 + (2 * (k + 0.5)) / n + (rnd() - 0.5) * 0.12;
+    const fase = rnd() * 6;
+    const verde = rnd() < 0.22;
+    const amostras: { p: Pt; r: Id | '' }[] = [];
+    for (let i = 0; i <= N; i++) {
+      const t = i / N;
+      const a = naLinha(pts, Math.max(0, t - 0.01));
+      const b = naLinha(pts, Math.min(1, t + 0.01));
+      const c = naLinha(pts, t);
+      const len = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+      const nx = -(b[1] - a[1]) / len;
+      const ny = (b[0] - a[0]) / len;
+      const s = s0 + 0.05 * Math.sin(t * Math.PI * 3 + fase);
+      const w = perfil(larg, t);
+      amostras.push({ p: [c[0] + nx * s * w, c[1] + ny * s * w], r: regiao(t, s0) });
+    }
+    // corta o fio em trechos por região (cada trecho acende sozinho)
+    let ini = 0;
+    for (let i = 1; i <= N; i++) {
+      if (i === N || amostras[i].r !== amostras[ini].r) {
+        const fim = i;
+        const parte = amostras.slice(ini, fim + 1);
+        if (parte.length > 1) {
+          fios.push({
+            d: 'M' + parte.map((q) => `${q.p[0].toFixed(1)} ${q.p[1].toFixed(1)}`).join(' L'),
+            r: amostras[ini].r,
+            y: parte[0].p[1],
+            verde,
+          });
+        }
+        ini = i;
+      }
+    }
+  }
+}
+// cabeça e pescoço
+tubo([[CX, 18], [CX, 92]], [[0, 0], [0.12, 19], [0.42, 29], [0.74, 25], [1, 11]], 9, () => 'cabeca');
+tubo([[CX, 90], [CX, 122]], [[0, 12], [1, 15]], 5, () => 'pescoco');
+// tronco (a faixa do meio é a coluna; topo de fora é o ombro; parte de baixo é o quadril)
+tubo([[CX, 116], [CX, 332]], [[0, 15], [0.06, 58], [0.13, 64], [0.36, 56], [0.62, 42], [0.82, 48], [1, 50]], 22, (t, s) =>
+  Math.abs(s) < 0.3 && t > 0.05 && t < 0.97 ? 'coluna' : t < 0.13 && Math.abs(s) > 0.55 ? 'ombro' : t > 0.82 ? 'quadril' : '');
+// braços
+for (const lado of [-1, 1]) {
+  tubo(
+    [[CX + lado * 64, 132], [CX + lado * 80, 238], [CX + lado * 88, 330], [CX + lado * 91, 374]],
+    [[0, 16], [0.15, 15], [0.43, 11], [0.76, 8], [0.86, 10], [1, 0]],
+    7,
+    (t) => (t < 0.2 ? 'ombro' : t >= 0.36 ? 'mao' : ''),
+  );
+  tubo(
+    [[CX + lado * 25, 326], [CX + lado * 30, 472], [CX + lado * 32, 590], [CX + lado * 40, 628]],
+    [[0, 25], [0.3, 19], [0.47, 14], [0.55, 15], [0.8, 9], [0.9, 10], [1, 4]],
+    8,
+    (t) => (t < 0.13 ? 'quadril' : t >= 0.4 && t <= 0.62 ? 'joelho' : t >= 0.83 ? 'pe' : ''),
+  );
+}
+
+/* junta os trechos em poucos caminhos (um por região e cor): bem menos elementos para o navegador
+   calcular. Ordenados de cima para baixo, o desenho "cresce" da cabeça para os pés. */
+const grupos = new Map<string, Fio[]>();
+for (const f of fios) {
+  const k = `${f.r}|${f.verde ? 'v' : 'b'}`;
+  if (!grupos.has(k)) grupos.set(k, []);
+  grupos.get(k)!.push(f);
+}
+const caminhos = [...grupos.entries()].map(([k, fs]) => {
+  const [r, cor] = k.split('|');
+  fs.sort((a, b) => a.y - b.y);
+  return { r: r as Id | '', verde: cor === 'v', d: fs.map((f) => f.d).join(' '), y: fs[0].y };
+});
+
+/* áreas de toque (invisíveis), na ordem em que ficam por cima */
+const toque: { r: Id; el: string }[] = [
+  { r: 'cabeca', el: `<ellipse cx="${CX}" cy="56" rx="34" ry="40"/>` },
+  { r: 'pescoco', el: `<ellipse cx="${CX}" cy="108" rx="20" ry="14"/>` },
+  { r: 'coluna', el: `<rect x="${CX - 22}" y="126" width="44" height="176" rx="18"/>` },
+  { r: 'quadril', el: `<ellipse cx="${CX}" cy="330" rx="60" ry="28"/>` },
+  ...[-1, 1].map((l) => ({ r: 'ombro' as Id, el: `<ellipse cx="${CX + l * 62}" cy="138" rx="24" ry="22"/>` })),
+  ...[-1, 1].map((l) => ({ r: 'mao' as Id, el: `<ellipse cx="${CX + l * 85}" cy="300" rx="22" ry="80"/>` })),
+  ...[-1, 1].map((l) => ({ r: 'joelho' as Id, el: `<ellipse cx="${CX + l * 30}" cy="472" rx="24" ry="32"/>` })),
+  ...[-1, 1].map((l) => ({ r: 'pe' as Id, el: `<ellipse cx="${CX + l * 36}" cy="604" rx="24" ry="28"/>` })),
+];
+---
+
+<section class="sec t-dark layer doi" data-tone="dark" aria-labelledby="h-doi" data-body>
+  <div class="wrap doi__grid">
+    <div class="doi__head">
+      <h2 class="h2" id="h-doi">Onde dói?</h2>
+      <p class="lead doi__lead">Toque na parte do corpo e veja quem cuida disso na Fibra.</p>
+    </div>
+
+    <div class="doi__fig">
+      <svg class="doi__svg" viewBox="0 0 320 640" role="img" aria-label="Corpo desenhado com fibras. As mesmas regiões estão nos botões ao lado.">
+        <g class="doi__fios">
+          {caminhos.map((f) => (
+            <path d={f.d} pathLength="1" class={`fb${f.verde ? ' fb--v' : ''}`} data-r={f.r || undefined} style={`--d:${(f.y / 640 * 0.6).toFixed(2)}s`} />
+          ))}
+        </g>
+        <g class="doi__hit" aria-hidden="true">
+          {toque.map((h) => <g data-hit={h.r} set:html={h.el} />)}
+        </g>
+      </svg>
+    </div>
+
+    <div class="doi__body">
+      <ul class="doi__chips" role="list">
+        {REGIOES.map((r) => (
+          <li><button class="doi__chip" type="button" data-doi={r.id} aria-pressed="false" aria-controls={`doi-${r.id}`}>{r.nome}</button></li>
+        ))}
+      </ul>
+
+      <div class="doi__panel" aria-live="polite">
+        {REGIOES.map((r) => (
+          <div class="doi__card" id={`doi-${r.id}`} data-doi-card={r.id} hidden>
+            <h3 class="doi__nome">{r.nome}</h3>
+            <p class="doi__sub">{r.sub}</p>
+            <p class="doi__quem">Quem cuida disso na Fibra:</p>
+            <ul class="doi__esp" role="list">
+              {r.esp.map((e) => <li><a class="link" href={url('/especialidades')}>{e}</a></li>)}
+            </ul>
+            <a class="btn" href={wa(r.msg)} target="_blank" rel="noopener"><WaIcon />Conversar no WhatsApp<span class="sr-only"> (abre o WhatsApp)</span></a>
+          </div>
+        ))}
+        <p class="doi__nota">Isso não é diagnóstico. A indicação certa sai da avaliação na clínica.</p>
+      </div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,30 @@
+---
+import WaIcon from './WaIcon.astro';
+import MapCard from './MapCard.astro';
+import { CLINICA, wa } from '../config';
+---
+
+<section class="sec t-light cta layer" data-tone="light" id="agendar">
+  <div class="wrap cta__grid">
+    <div>
+      <h2 class="display cta__title" style="--w:72">Bora cuidar<br />de você?</h2>
+      <p class="lead cta__lead">Chame no WhatsApp e agende uma avaliação.</p>
+      <div class="btn-row">
+        <a class="btn" href={wa()} target="_blank" rel="noopener" id="cta-wa">
+          <WaIcon />Chamar no WhatsApp<span class="sr-only"> (abre o WhatsApp)</span>
+        </a>
+        <a class="btn btn--ghost" href={CLINICA.telefoneHref}>Ligar {CLINICA.telefone}</a>
+      </div>
+    </div>
+    <MapCard />
+  </div>
+</section>
+
+<style>
+  .cta__title { font-size: clamp(3.25rem, 9vw, 8rem); }
+  .cta__lead { margin: clamp(20px, 3vw, 32px) 0 24px; }
+  .cta__grid { display: grid; gap: clamp(40px, 5vw, 72px); align-items: center; }
+  @media (min-width: 1000px) {
+    .cta__grid { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); }
+  }
+</style>

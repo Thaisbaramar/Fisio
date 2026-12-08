@@ -1,0 +1,36 @@
+---
+import Logo from './Logo.astro';
+import { CLINICA, NAV, PROPOSTA, url } from '../config';
+const ano = new Date().getFullYear();
+---
+
+<footer class="ftr t-dark" data-tone="dark">
+  <div class="wrap">
+    <div class="ftr__grid">
+      <div>
+        <a class="ftr__logo" href={url('/')} aria-label="Fibra Fisio, página inicial"><Logo label="" /></a>
+        <address class="muted" style="font-style:normal;margin-top:20px">
+          {CLINICA.endereco.map((l) => <>{l}<br /></>)}
+        </address>
+      </div>
+      <div>
+        <h2 class="h3" style="margin-bottom:14px">Contato</h2>
+        <ul>
+          <li><a href={CLINICA.telefoneHref}>{CLINICA.telefone}</a></li>
+          <li><a href={`mailto:${CLINICA.email}`}>{CLINICA.email}</a></li>
+          <li><a href={CLINICA.instagram} target="_blank" rel="noopener">Instagram @fibrafisio</a></li>
+          <li><a href={CLINICA.facebook} target="_blank" rel="noopener">Facebook</a></li>
+        </ul>
+      </div>
+      <nav aria-label="Rodapé">
+        <h2 class="h3" style="margin-bottom:14px">Páginas</h2>
+        <ul>{NAV.map((n) => <li><a href={url(n.href)}>{n.label}</a></li>)}</ul>
+      </nav>
+    </div>
+    <div class="ftr__base">
+      <span>© {ano} Fibra Fisio. Brusque, SC. Todos os direitos reservados.</span>
+      {PROPOSTA && <span>Proposta de site, versão de apresentação.</span>}
+    </div>
+    <div class="ftr__mark" aria-hidden="true"><Logo label="" /></div>
+  </div>
+</footer>

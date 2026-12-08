@@ -1,0 +1,16 @@
+---
+import FiberField from './FiberField.astro';
+interface Props { kicker: string; lines: string[]; lead?: string; seed?: number }
+const { kicker, lines, lead, seed = 11 } = Astro.props;
+---
+
+<section class="phead t-dark" data-tone="dark">
+  
+  <FiberField mode="quiet" seed={seed} />
+  <div class="wrap">
+    <p class="phead__kicker">{kicker}</p>
+    <h1 class="display" style="--w:70">{lines.map((l, i) => <>{l}{i < lines.length - 1 && <br />}</>)}</h1>
+    {lead && <p class="lead">{lead}</p>}
+    <slot />
+  </div>
+</section>

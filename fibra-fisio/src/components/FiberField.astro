@@ -1,0 +1,24 @@
+---
+/*
+ * Campo de fibras. Os traços são gerados pelo JS (src/scripts/fibers.ts).
+ * mode="hero": entram emaranhadas e, com a rolagem, viram músculo, linha e corredores.
+ * mode="quiet": já alinhadas, só "respiram" (cabeçalhos das páginas internas).
+ */
+interface Props { mode?: 'hero' | 'quiet'; seed?: number }
+const { mode = 'hero', seed = 7 } = Astro.props;
+---
+
+<svg
+  class="hero__fibers"
+  data-fibers={mode}
+  data-seed={seed}
+  aria-hidden="true"
+  focusable="false"
+  preserveAspectRatio="none"
+  xmlns="http://www.w3.org/2000/svg"
+>
+  <g data-layer="back"></g>
+  <g data-layer="mid"></g>
+  <g data-layer="glow" class="fibers-glow"></g>
+  {mode === 'hero' && <g data-layer="run" class="fibers-run"></g>}
+</svg>

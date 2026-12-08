@@ -1,0 +1,53 @@
+---
+/*
+ * Goniômetro (régua de ângulo da fisioterapia) medindo o joelho.
+ * Com a rolagem, a perna estende de 95° até 172°: a amplitude voltando.
+ * O JS (scripts/drawings.ts) gira a perna e atualiza o número.
+ */
+interface Props { class?: string }
+const cx = 200;
+const cy = 170;
+const R = 150;
+const rad = (d: number) => (d * Math.PI) / 180;
+// arco de baixo: 0° (direita) a 180° (esquerda), em coordenadas de tela
+const ticks = Array.from({ length: 37 }, (_, i) => i * 5);
+---
+
+<svg class:list={['gonio', Astro.props.class]} viewBox="0 0 400 360" aria-hidden="true" focusable="false" data-gonio>
+  <path class="gonio__arc" d={`M${cx + R} ${cy}A${R} ${R} 0 0 1 ${cx - R} ${cy}`} />
+  <path class="gonio__arc gonio__arc--in" d={`M${cx + R - 22} ${cy}A${R - 22} ${R - 22} 0 0 1 ${cx - R + 22} ${cy}`} />
+  {
+    ticks.map((a) => {
+      const long = a % 30 === 0;
+      const r1 = R - (long ? 14 : 7);
+      return (
+        <line
+          class="gonio__tick"
+          x1={(cx + R * Math.cos(rad(a))).toFixed(1)}
+          y1={(cy + R * Math.sin(rad(a))).toFixed(1)}
+          x2={(cx + r1 * Math.cos(rad(a))).toFixed(1)}
+          y2={(cy + r1 * Math.sin(rad(a))).toFixed(1)}
+        />
+      );
+    })
+  }
+  {
+    [0, 30, 60, 90, 120, 150, 180].map((a) => (
+      <text class="gonio__label" x={(cx + (R + 18) * Math.cos(rad(a))).toFixed(1)} y={(cy + (R + 18) * Math.sin(rad(a)) + 4).toFixed(1)}>
+        {180 - a}°
+      </text>
+    ))
+  }
+  <!-- coxa fixa (para a esquerda) -->
+  <line class="gonio__limb" x1={cx} y1={cy} x2={cx - 170} y2={cy} />
+  <circle class="gonio__joint" cx={cx - 170} cy={cy} r="4" />
+  <!-- setor do ângulo e perna (giram pelo JS) -->
+  <path class="gonio__sweep" d="" data-gonio-sweep />
+  <g data-gonio-leg style={`transform-origin:${cx}px ${cy}px`}>
+    <line class="gonio__limb gonio__limb--leg" x1={cx} y1={cy} x2={cx + 160} y2={cy} />
+    <circle class="gonio__joint" cx={cx + 160} cy={cy} r="4" />
+  </g>
+  <circle class="gonio__knee" cx={cx} cy={cy} r="6" />
+  <text class="gonio__value" x={cx + 18} y={cy - 18} data-gonio-value>172°</text>
+  <text class="gonio__caption" x={cx - 170} y={cy - 16}>amplitude do joelho</text>
+</svg>

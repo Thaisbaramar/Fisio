@@ -1,0 +1,49 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import WaIcon from '../components/WaIcon.astro';
+import MapCard from '../components/MapCard.astro';
+import Thread from '../components/Thread.astro';
+import { CLINICA, wa } from '../config';
+---
+
+<Base mainClass="flow-main" title="Contato" description="Fale com a Fibra Fisio pelo WhatsApp, telefone ou e-mail. Av. Getúlio Vargas, 63, Brusque (SC).">
+  <Thread start="#onde" end="#mapa-fim" />
+  <PageHead kicker="Contato" lines={['Bora cuidar', 'de você?']} lead="Chame no WhatsApp e agende uma avaliação." seed={25}>
+    <p style="margin-top:28px">
+      <a class="btn" href={wa()} target="_blank" rel="noopener">
+        <WaIcon />Chamar no WhatsApp<span class="sr-only"> (abre o WhatsApp)</span>
+      </a>
+    </p>
+  </PageHead>
+
+  <section class="sec t-light" aria-labelledby="h-onde" data-tone="light" id="onde">
+    <div class="wrap contact">
+      <div>
+        <h2 class="h2" id="h-onde" style="margin-bottom:28px">Onde estamos</h2>
+        <dl>
+          <div>
+            <dt>Endereço</dt>
+            <dd>{CLINICA.endereco.map((l) => <>{l}<br /></>)}</dd>
+          </div>
+          <div>
+            <dt>Telefone</dt>
+            <dd><a class="link" href={CLINICA.telefoneHref}>{CLINICA.telefone}</a></dd>
+          </div>
+          <div>
+            <dt>E-mail</dt>
+            <dd><a class="link" href={`mailto:${CLINICA.email}`}>{CLINICA.email}</a></dd>
+          </div>
+          <div>
+            <dt>Redes</dt>
+            <dd>
+              <a class="link" href={CLINICA.instagram} target="_blank" rel="noopener">Instagram @fibrafisio</a><br />
+              <a class="link" href={CLINICA.facebook} target="_blank" rel="noopener">Facebook</a>
+            </dd>
+          </div>
+        </dl>
+      </div>
+      <div id="mapa-fim" data-way="0.97" data-way-y="0.1"><MapCard /></div>
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,23 @@
+Fotos da equipe (opcional). Enquanto esta pasta não tiver fotos, a página Equipe mostra só os nomes.
+
+Salve uma foto por pessoa com o nome do arquivo abaixo (.jpg, .png ou .webp). Foto vertical ou quadrada,
+rosto bem iluminado, fundo simples. Só use fotos com autorização de cada pessoa.
+
+  aline-biancha-habitzreuter-gevaerd.jpg   (Aline Biancha Habitzreuter Gevaerd)
+  gabriel-issamu-fukamatsu.jpg   (Gabriel Issamu Fukamatsu)
+  jussara-libardo-andreiv-moritz.jpg   (Jussara Libardo Andreiv Moritz)
+  paulo-roberto-bianchi-junior.jpg   (Paulo Roberto Bianchi Junior)
+  sarine-oliveira-rodrigues.jpg   (Sarine Oliveira Rodrigues)
+  victor-hugo-mohr.jpg   (Victor Hugo Mohr)
+  brenda-antunes.jpg   (Brenda Antunes)
+  rayana-furtado-guimaraes-fedoce.jpg   (Rayana Furtado Guimaraes Fedoce)
+  daieli-rebelatto.jpg   (Daieli Rebelatto)
+  kymberlly-caroline-lagares-dos-santos.jpg   (Kymberlly Caroline Lagares dos Santos)
+  thiago-grecco.jpg   (Thiago Grecco)
+  welinton-beltrame.jpg   (Welinton Beltrame)
+  jhonys-mariani.jpg   (Jhonys Mariani)
+  gustavo-borba.jpg   (Gustavo Borba)
+  daiane-paza.jpg   (Daiane Paza)
+  leonardo-hang.jpg   (Leonardo Hang)
+
+Com 4 fotos ou mais, a página inicial ganha a faixa "Quem cuida de você".

@@ -1,0 +1,9 @@
+Fotos dos atletas e equipes (opcional).
+
+Salve aqui a foto original com o mesmo nome do "slug" em src/data/clinica.ts:
+  brusque-fc.jpg, marathon.jpg, selecao-futsal.jpg, abel-moda-volei.jpg,
+  esquiva-falcao.jpg, perathoner.jpg, tiago.jpg, gemeas-pavao.jpg
+
+Formatos aceitos: .jpg .jpeg .png .webp .avif (mínimo 1000 px de largura).
+A foto entra no lugar do desenho daquele cartão. Sem foto, o desenho continua.
+Use só fotos da própria clínica e com autorização de uso de imagem de quem aparece.

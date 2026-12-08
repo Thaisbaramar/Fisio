@@ -1,0 +1,67 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import CtaBand from '../components/CtaBand.astro';
+import Thread from '../components/Thread.astro';
+import { Image } from 'astro:assets';
+import { EQUIPE_POR_AREA, SOCIOS } from '../data/clinica';
+import { fotoPessoa } from '../data/equipeFotos';
+---
+
+<Base title="Equipe" description="Fisioterapeutas, médicos, educadores físicos e nutricionistas da Fibra Fisio." mainClass="flow-main">
+  <Thread start="#times" end="#cta-wa" />
+  <PageHead
+    kicker="Nossa equipe"
+    lines={['Gente que', 'faz acontecer.']}
+    lead="Fisioterapeutas, médicos, educadores físicos e nutricionistas integram a equipe e fazem atualizações constantes, para trazer os melhores tratamentos e treinamentos."
+    seed={13}
+  />
+
+  <section class="sec t-light layer esp" data-tone="light" id="times" aria-label="Profissionais por área">
+    <div class="wrap team">
+      {
+        EQUIPE_POR_AREA.map((g, i) => (
+          <div class="team__group" data-way={i === 1 ? '0.97' : i === 4 ? '0.03' : undefined}>
+            <h2 class="team__area">{g.area}</h2>
+            <ul class="team__people" role="list">
+              {g.pessoas.map((p) => (
+                <li class={`person${fotoPessoa(p.nome) ? ' person--foto' : ''}`}>
+                  {fotoPessoa(p.nome) && (
+                    <Image class="person__foto" src={fotoPessoa(p.nome)!} alt="" widths={[96, 160]} sizes="64px" />
+                  )}
+                  <span>
+                    <b>{p.nome}</b>
+                    {p.detalhe && <span>{p.detalhe}</span>}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="sec t-dark layer" data-tone="dark" aria-labelledby="h-socios">
+    <div class="wrap team">
+      <div class="team__group">
+        <h2 class="team__area" id="h-socios">Sócios-proprietários</h2>
+        <ul class="team__people" role="list">
+          {
+            SOCIOS.map((s) => (
+              <li class={`person${fotoPessoa(s.nome) ? ' person--foto' : ''}`}>
+                {fotoPessoa(s.nome) && <Image class="person__foto" src={fotoPessoa(s.nome)!} alt="" widths={[96, 160]} sizes="64px" />}
+                <span>
+                  <b>{s.nome}</b>
+                  {s.papel && <span>{s.papel[0].toUpperCase() + s.papel.slice(1)}</span>}
+                </span>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <CtaBand />
+</Base>

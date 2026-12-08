@@ -1,0 +1,13 @@
+Tour 360° (opcional). Enquanto esta pasta não tiver fotos, a página /tour não existe no site.
+
+1. Salve aqui uma foto 360° por espaço, com estes nomes:
+     recepcao.jpg, piscina.jpg, quadra-de-areia.jpg, grama-sintetica.jpg, academia.jpg,
+     pilates.jpg, neurologica.jpg, neuroinfantil.jpg, eletroterapia.jpg, consultorios.jpg
+   (outro nome também funciona: o nome do arquivo vira o nome do espaço).
+2. A foto precisa ser equirretangular (proporção 2:1, por exemplo 5760 x 2880), que é o formato
+   que câmeras 360 e apps de foto 360 exportam. O site reduz sozinho para 4096 px de largura,
+   o máximo que a maioria dos celulares consegue mostrar.
+3. Publique. O link "Tour 360°" aparece sozinho em A clínica e na página inicial.
+
+Opcional: direção inicial e setas de um espaço para outro ficam em src/data/tour.ts (AJUSTES_TOUR).
+Use só fotos sem pacientes no quadro (LGPD).

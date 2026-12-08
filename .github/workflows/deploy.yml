@@ -1,0 +1,48 @@
+name: Publicar no GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: '17 9 * * *'
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar o código
+        uses: actions/checkout@v7
+      - name: Atualizar posts do Instagram
+        working-directory: fibra-fisio
+        run: node scripts/instagram-sync.mjs
+        env:
+          INSTAGRAM_FEED_URL: ${{ secrets.INSTAGRAM_FEED_URL }}
+      - name: Instalar, gerar e enviar o site
+        uses: withastro/action@v6
+        with:
+          path: fibra-fisio
+        env:
+          PUBLIC_WA_PHONE: '554733041192'
+          PUBLIC_NOINDEX: 'true'
+          PUBLIC_PROPOSTA: 'true'
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publicar
+        id: deployment
+        uses: actions/deploy-pages@v5
